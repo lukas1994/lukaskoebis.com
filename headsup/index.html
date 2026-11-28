@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#123c2e">
   <title>Heads Up — Texas Hold'em</title>
   <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="stylesheet" href="heads-up.css">
+  <link rel="stylesheet" href="heads-up.css?v=5">
 </head>
 <body>
   <main class="table-shell">
@@ -18,12 +18,12 @@
 
     <section id="lobby" class="panel lobby">
       <div id="host-options">
-        <p>Start a table, then send the link to your opponent. Nothing is stored; closing the host tab ends the game.</p>
+        <p>Start a table, then send the link to your opponent. If either of you drops out, just reload the page or reopen the link to rejoin the same game.</p>
         <button id="create-table" class="primary">Create table</button>
       </div>
       <div id="join-options" hidden>
         <p>Joining table <strong id="table-code"></strong>…</p>
-        <p class="muted">Keep this tab open while you play.</p>
+        <p class="muted">If you get disconnected, reopen this link to rejoin.</p>
       </div>
       <p id="connection-status" class="status" aria-live="polite"></p>
       <div id="share-box" hidden>
@@ -58,18 +58,27 @@
       </div>
 
       <section id="actions" class="actions" hidden>
-        <button id="fold" class="fold">Fold</button>
-        <button id="check-call" class="primary">Check</button>
-        <button id="raise-toggle">Bet / raise</button>
-        <div id="raise-box" class="raise-box" hidden>
-          <label>To <output id="raise-value"></output><input id="raise" type="range"></label>
-          <button id="raise-submit" class="primary">Bet / raise</button>
+        <div class="action-row">
+          <button id="fold" class="fold">Fold</button>
+          <button id="check-call" class="primary">Check</button>
+        </div>
+        <div id="raise-box" class="raise-box">
+          <div class="presets">
+            <button data-pot="0.5">½ pot<small></small></button>
+            <button data-pot="1">Pot<small></small></button>
+            <button data-pot="2">2× pot<small></small></button>
+            <button data-pot="all">All-in<small></small></button>
+          </div>
+          <div class="raise-entry">
+            <label><span id="raise-verb">Raise to</span><input id="raise" type="number" inputmode="numeric" step="1"></label>
+            <button id="raise-submit" class="primary">Raise</button>
+          </div>
         </div>
       </section>
       <button id="new-hand" class="new-hand" hidden>Deal next hand</button>
       <p class="rules">Blinds 5 / 10 · starting stack 1,000 · no cash, no accounts.</p>
     </section>
   </main>
-  <script src="heads-up.js?v=4"></script>
+  <script src="heads-up.js?v=5"></script>
 </body>
 </html>
