@@ -144,6 +144,8 @@ h1 {
   color: #55534e;
 }
 
+.bio + .bio { margin-top: 14px; }
+
 section { margin-top: 40px; }
 
 h2 {

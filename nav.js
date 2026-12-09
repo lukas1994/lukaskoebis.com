@@ -1,5 +1,6 @@
 const navLinks = [
   { href: '/', label: 'About' },
+  { href: '/posts.html', label: 'Posts' },
   { href: '/investments.html', label: 'Investments' },
   { href: '/photography.html', label: 'Photography' },
   { href: '/travel.html', label: 'Travel' },
