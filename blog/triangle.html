@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A triangle with exactly four answers – Lukas Koebis</title>
+  <meta name="description" content="Can you find a point at a rational distance from all three corners? An interactive example from two days of doing maths with AI.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Lukas Koebis">
+  <meta property="og:title" content="A triangle with exactly four answers">
+  <meta property="og:description" content="Change the shape of the triangle and watch what happens to the distances.">
+  <meta property="og:url" content="https://lukaskoebis.com/blog/triangle">
+  <meta name="twitter:creator" content="@lukaskoebis">
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    :root { --ink:#2e393e; --rust:#b74116; --hot:#e25928; --teal:#007b79; --rule:#e8e7e2; --paper:#faf9f6; }
+    @media(min-width:641px) {
+      body {padding-top:36px}
+      .site-nav {margin-bottom:33px}
+    }
+    .post-meta {font-size:.8125rem;color:#787774;margin-top:8px}
+    article {margin-top:23px}
+    article p {margin-top:16px;line-height:1.72}
+    article h2 {margin-top:38px;margin-bottom:8px;font-size:1.16rem;font-weight:600;letter-spacing:-.018em;text-transform:none;color:#37352f;line-height:1.36}
+    article strong {color:#37352f;font-weight:600}
+    h1 {text-wrap:balance;letter-spacing:-.032em}
+    .rust {color:var(--rust);font-weight:550}
+    .teal {color:#006e6a;font-weight:550}
+    figure {margin:22px 0 23px;font-size:.875rem}
+    button,input,summary,label {font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+    button {border:none;background:none;line-height:1.2}
+    :focus-visible {outline:2px solid #087c79;outline-offset:3px}
+    .board {position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+    .canvas {position:relative;background-image:radial-gradient(circle,#dedcd5 .85px,transparent 1px);background-size:18px 18px;background-position:center}
+    .drawing {width:100%;display:block;overflow:hidden}
+    #flex {height:clamp(236px,52vw,308px)}
+    .drawing text {font-family:Georgia,"Times New Roman",serif;font-size:18px;font-style:italic;paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round;pointer-events:none}
+    .drawing text.distance {font-family:ui-monospace,Menlo,Consolas,monospace;font-style:normal;font-size:15px;font-weight:600;stroke-width:7;fill:var(--rust)}
+    .drawing .target {cursor:pointer;touch-action:manipulation}
+    .target .dot {transition:fill .12s,stroke-width .12s}
+    .target:hover .dot {stroke-width:3.5;fill:#ffd9c6}
+    .controls,.readings,.sample-row {display:flex;align-items:center;gap:14px}
+    .controls {padding:10px 15px;min-height:59px;background:white;border-top:1px solid var(--rule)}
+    .controls label {font-size:.81rem;font-weight:500;white-space:nowrap}
+    .play {flex:none;display:inline-grid;place-items:center;cursor:pointer;background:var(--ink);color:#fff;border-radius:50%;width:35px;height:35px}
+    .play:hover {background:#4b575c}
+    .play svg {width:16px;height:16px;fill:currentColor}
+    input[type=range] {appearance:none;height:32px;min-width:40px;flex:1;background:transparent;accent-color:var(--hot);cursor:ew-resize}
+    input[type=range]::-webkit-slider-runnable-track {border-radius:2px;background:#d9d7d0;height:4px}
+    input[type=range]::-moz-range-track {border-radius:2px;background:#d9d7d0;height:4px}
+    input[type=range]::-webkit-slider-thumb {appearance:none;width:18px;height:18px;border:2px solid white;margin-top:-7px;border-radius:50%;background:var(--hot);box-shadow:0 0 0 1px #cf4e1b54}
+    input[type=range]::-moz-range-thumb {width:15px;height:15px;border:2px solid white;border-radius:50%;background:var(--hot);box-shadow:0 0 0 1px #cf4e1b54}
+    .next {display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:.81rem;white-space:nowrap;font-weight:500}
+    .next:hover {color:var(--rust)}
+    .next svg {width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5}
+    .readings {padding:14px 18px 2px;justify-content:center;gap:clamp(14px,5vw,36px);font-size:14px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+    .readings b {font-weight:600;color:var(--rust)}
+    .readings i {font-size:16px;font-family:Georgia,serif;color:#57534d}
+    .toggle {font-size:.81rem;color:#5d5a55;display:flex;align-items:center;gap:7px;min-height:37px}
+    .toggle input {width:15px;height:15px;accent-color:var(--teal)}
+    #flex-panel {margin-bottom:6px}
+    .control-note {display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:.81rem;color:#787774}
+    .control-note span {font-variant-numeric:tabular-nums}
+    details {margin:22px 0 0;border-block:1px solid var(--rule);padding:0 2px}
+    details[open] {padding-bottom:18px}
+    summary {padding:13px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:.91rem;font-weight:550}
+    summary::-webkit-details-marker {display:none}
+    summary::after {content:"+";font-weight:400;line-height:1.1;color:#827f79;font-size:20px}
+    details[open] summary::after {content:"−"}
+    summary:hover {color:var(--rust)}
+    details p {font-size:.9rem;margin-top:12px}
+    details p:first-of-type {margin-top:0}
+    .math,.equation {font-family:Georgia,"Times New Roman",serif;color:#35332f;font-size:1.05rem}
+    .equation {text-align:center;line-height:1.6;margin:13px auto;overflow-wrap:anywhere}
+    .cases {display:flex;align-items:stretch;justify-content:space-between;gap:5px;padding:6px 6px;background:#fff;border-bottom:1px solid var(--rule)}
+    .cases button {flex:1;min-height:39px;border-radius:5px;padding:5px 3px;font-size:.83rem;color:#655f57;font-weight:500}
+    .cases button:hover {background:#f5f4f1}
+    .cases button[aria-pressed=true] {background:#e2f1ee;color:#006560}
+    #locus {height:clamp(252px,54vw,295px)}
+    .sample-row {padding:8px 15px;border-top:1px solid var(--rule);background:white;justify-content:space-between}
+    .sample-row .readings {padding:0;gap:20px}
+    .sample-row .readings span {white-space:nowrap}
+    figcaption {color:#66635e;font-size:.858rem;line-height:1.6;margin-top:11px}
+    .papers {list-style:none;margin:17px 0;border-top:1px solid var(--rule)}
+    .papers li {padding:13px 0 14px;border-bottom:1px solid var(--rule)}
+    .paper-top {display:flex;justify-content:space-between;gap:6px 16px;align-items:baseline}
+    .papers a {font-size:.938rem;font-weight:500;line-height:1.45}
+    .papers p {margin-top:4px;font-size:.853rem;line-height:1.55;color:#6b6964}
+    .papers .ref {white-space:nowrap;color:#72706b;font-size:.75rem;font-variant-numeric:tabular-nums}
+    .sr {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+    @media(max-width:540px){
+      body {padding:29px 20px 76px}
+      .site-nav {margin-bottom:27px}
+      h1 {font-size:1.76rem}
+      article {margin-top:24px}
+      .controls {padding:8px 11px;gap:9px}
+      .controls label {font-size:.78rem}
+      .play {width:33px;height:33px}
+      .readings,.sample-row .readings {font-size:.8rem;gap:16px}
+      .sample-row {gap:4px;flex-wrap:wrap;padding:6px 10px;justify-content:space-around}
+      .sample-row .readings {width:100%;padding-top:7px}
+      .cases {gap:2px;padding:4px}
+      .cases button {font-size:.765rem;padding:4px 2px}
+      .control-note,.toggle {font-size:.775rem}
+      .drawing text {font-size:16px}
+      .drawing text.distance {font-size:13px;stroke-width:5}
+      .papers .paper-top {display:block}
+      .papers .ref {display:block;margin-top:3px}
+    }
+    @media(max-width:380px){
+      .controls label {position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+      .control-note span {font-size:.72rem}
+      .readings,.sample-row .readings {gap:10px}
+    }
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+    @media(max-width:415px){
+      #readings {padding-inline:6px;gap:12px}
+      .post-meta {font-size:.77rem}
+    }
+    @media(max-width:355px){
+      #readings {font-size:.76rem;gap:7px}
+      #readings i {font-size:14px}
+      .post-meta {font-size:.74rem;max-width:245px}
+    }
+    @media print {.controls,.next,.site-nav,.control-note {display:none}figure,.papers li {break-inside:avoid}}
+  </style>
+</head>
+<body>
+<script src="../nav.js"></script>
+<main>
+<h1>A triangle with exactly four answers</h1>
+<p class="post-meta">Lukas Koebis &middot; <time datetime="2026-12-17">17 December 2026</time> &middot; Maths with GPT‑6.3 Astra</p>
+<article>
+  <p>Pick a point anywhere, inside or outside this triangle. Can you make all three distances to its corners rational numbers? Whole numbers and fractions both count.</p>
+  <p>There are exactly four places that work. Pick an <span class="rust">orange dot</span> and drag the slider. Keep an eye on the three distances as the triangle changes shape.</p>
+
+  <figure id="flex-panel" aria-label="Four points with fixed distances">
+    <div class="board">
+      <div class="canvas">
+        <div class="readings" id="readings" aria-live="polite"></div>
+        <svg id="flex" class="drawing" role="img" aria-label="Triangle ABC with four orange solutions. Select another with Next point."></svg>
+      </div>
+      <div class="controls">
+        <button class="play" id="play" type="button" aria-label="Play motion" title="Play motion"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z"/></svg></button>
+        <label for="shape">Shape</label><input id="shape" type="range" min="-300" max="300" step="1" value="-40">
+        <button class="next" type="button" id="next">Next point <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="control-note">
+      <label class="toggle"><input id="reveal" type="checkbox"> Show both rectangles</label>
+      <span id="width"></span>
+    </div>
+  </figure>
+  <noscript><p>The interactive diagrams need JavaScript. For one of the four points, the distances to A, B and C are 7, 8 and 4. Those three numbers stay fixed as the triangle moves.</p></noscript>
+  <p>This is my favourite example from two days of asking AI to find new maths. I like how easy it is to check that the four points work. What I find much harder to believe is that there isn’t a fifth one, somewhere out there, with three horrible fractions for distances.</p>
+
+  <h2>Why the lengths stay the same</h2>
+  <p>Tick “Show both rectangles”. The orange dots form one rectangle. Add a fourth corner, D, to complete the other one. Whichever dot you pick, the four distances are always 1, 4, 7 and 8. Only the order changes.</p>
+  <p>Imagine connecting every orange dot to every black corner with a rigid rod, hinged at both ends. You’d think sixteen rods would hold the whole thing in place. It turns out you can still wiggle it. This is an old trick from <a href="https://arxiv.org/abs/2212.11231">Dixon’s work on linkages</a> in 1899.</p>
+  <p>The little <span class="teal">teal triangle</span> shows the distance to the nearest corner. We’ve chosen the rectangles so that its hypotenuse is always 1. Switching to the corner across from it horizontally adds 48 to the <em>squared</em> distance. Switching vertically adds 15. So the four possible squared lengths are 1, 49, 16 and 64. Taking square roots gives us our four numbers.</p>
+  <details id="proof">
+    <summary>Why can’t there be a fifth point?</summary>
+    <p>Here’s a short argument for the particular triangles in the slider. Put both centres at the origin. Write the black corners as <span class="math">(±a, ±b)</span> and the orange dots as <span class="math">(±c, ±d)</span>, with all four letters positive. We chose the dimensions so that</p>
+    <div class="equation">ac = 12,&nbsp; bd = 15/4,&nbsp; (a − c)² + (b − d)² = 1.</div>
+    <p>That’s where the 48 comes from. Replacing <span class="math">(a − c)²</span> by <span class="math">(a + c)²</span> adds <span class="math">4ac</span>. The same calculation gives <span class="math">4bd = 15</span>.</p>
+    <p>Now take <em>any</em> point <span class="math">(x, y)</span> whose three distances are rational. Subtract the squared distances to B and C. The messy terms cancel, leaving <span class="math">4ax</span>. Using A and B gives <span class="math">4by</span>. So <span class="math">r = ax</span> and <span class="math">s = by</span> are both rational.</p>
+    <p>Put <span class="math">t = a²</span> and <span class="math">u = b²</span>. Expand the squared distance to B and remove the rational cross terms. What’s left is rational too.</p>
+    <div class="equation">t + u + r²/t + s²/u</div>
+    <p>We already know this works for an orange dot. Subtract its expression from the one above. That leaves a rational number</p>
+    <div class="equation">(r² − 144)/t + (s² − 225/16)/u.</div>
+    <p>The trick is that <span class="math">1, 1/t, 1/u</span> are linearly independent over the rationals. So both numerators must vanish. This gives <span class="math">|x| = c</span> and <span class="math">|y| = d</span>. The only freedom left is the two signs. That’s our four points.</p>
+    <p><strong>Why the independence holds.</strong> The slider uses a transcendental value of <span class="math">t</span>, which means it can’t solve any nonzero polynomial with rational coefficients. If there were a dependence, we’d have <span class="math">1/u = α + β/t</span> for rational <span class="math">α, β</span>. Substitute <span class="math">u = t/(αt + β)</span> into</p>
+    <div class="equation">t + u + 144/t + 225/(16u) = 65/2.</div>
+    <p>Clearing denominators would give a polynomial equation in <span class="math">t</span>. It can’t be an identity. As the variable tends to infinity, the left side grows without bound. If <span class="math">α ≠ 0</span>, only the first term grows. If <span class="math">α = 0</span>, then <span class="math">β &gt; 0</span> and the first two terms both grow.</p>
+    <p><strong>How the slider picks t.</strong> At integer step <span class="math">j</span> put <span class="math">w = (j + π)/100</span>. Set <span class="math">a − c = 2w/(1 + w²)</span> and <span class="math">b − d = (1 − w²)/(1 + w²)</span>. Their squares add to 1. If <span class="math">t</span> were algebraic, then <span class="math">a</span> and <span class="math">c = 12/a</span> would be algebraic. The formula for their difference would make <span class="math">w</span> algebraic too, contradicting the transcendence of π. The screen rounds the coordinates when it draws them.</p>
+  </details>
+
+  <h2>What if I pick a different triangle?</h2>
+  <p>For a 3–4–5 triangle, you can get as close as you like to <em>anywhere</em> in the plane and still find a point that works. I find this quite surprising. It means you can draw a tiny circle anywhere, however far from the triangle, and there’ll be infinitely many solutions inside it.</p>
+  <p>There’s a useful distinction here. Pick a point at random and it almost certainly won’t work. What we’re drawing in <span class="teal">teal</span> is everywhere you can get arbitrarily close to a solution. Mathematicians call this the <em>closure</em>.</p>
+
+  <figure aria-label="Examples of closures for other triangles">
+    <div class="board">
+      <div class="cases" role="group" aria-label="Choose a triangle">
+        <button type="button" aria-pressed="false">One line</button>
+        <button type="button" aria-pressed="true">Line + dots</button>
+        <button type="button" aria-pressed="false">Two lines</button>
+        <button type="button" aria-pressed="false">Whole plane</button>
+      </div>
+      <div class="canvas">
+        <svg id="locus" class="drawing" role="img" aria-label="Sample solutions and the closure for the selected triangle"></svg>
+      </div>
+      <div class="sample-row">
+        <div class="readings" id="example" aria-live="polite"></div>
+        <button class="next" type="button" id="another">Next example <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <figcaption id="caption" aria-live="polite"></figcaption>
+  </figure>
+
+  <p>The claim in the <a href="https://hexagonmath.org/2612.03625v1">triangle paper</a> is that for any triangle with three non-collinear corners, the list ends here. You can have a finite set (even an empty one), a line with finitely many extra points, two lines meeting at a corner, or the whole plane. You can’t get a circle as the closure.</p>
+  <p>The whole-plane case was <a href="https://doi.org/10.1007/s10711-025-01019-0">already known</a>. The interesting case for us was when at least one side has an irrational <em>squared</em> length. A side of length √2 squares to 2, so it doesn’t count. A side of length π does.</p>
+  <p>One idea in the proof is to give each point two new coordinates. Take its squared distances to B and C, and subtract its squared distance to A from each. The quadratic terms cancel. You’ve just changed the axes, and every solution now has rational coordinates. <a href="https://certxiv.org/abs/certxiv:2612.00060v4">Bernhard’s argument</a> uses this to squeeze all the solutions onto a conic, which could be a circle, an ellipse or even a pair of lines.</p>
+  <p>Bernhard asked whether an argument for seven fixed points could work with fewer. Our paper argues that three suffice in this case. The hard step uses a theorem of Faltings about rational points on curves to rule out infinitely many solutions on a smooth conic. That’s about where my ability to draw the proof runs out.</p>
+
+  <h2>How I used AI</h2>
+  <p>I started this after seeing <a href="https://hexagonmath.org/2612.02946v1">a paper my friend Mack Grenfell had written with AI</a>. I wanted to see if I could get my agent to beat his. We ended up with two papers together, which probably tells you how well the competition went.</p>
+  <p>I used <strong>GPT‑6.3 Astra</strong> in OpenAI Codex with reasoning set to extra high. I picked which questions to pursue and asked different agents to look for earlier results, try proofs and find mistakes in each other’s work. They did the maths and wrote the papers. Mack also used <strong>Gemini Neon</strong> to critique the <a href="https://hexagonmath.org/2612.03151v1">odd cycles paper</a>.</p>
+  <p>One of the most useful things the agents did was write small programs to try to break their own arguments. A Python test caught a mistake in an early version of the proof about tours. For the graph drawing paper they tried every labelled graph with two to six vertices. That’s 33,866 graphs. Even if every drawing works, the test tells you very little about what happens for a million vertices.</p>
+  <p>For one result about points on a circle, Codex also wrote a proof in <a href="https://lean-lang.org/">Lean</a>. That means a computer checked the steps of the proof against a precise statement. I’d love to be able to do that for the triangle paper. For now, the Python checks only cover the examples. I marked both new submissions as having had no human review.</p>
+
+  <h2>The papers</h2>
+  <p>Here are the seven papers on <a href="https://hexagonmath.org/contributors/0009-0000-9621-2769">my Hexagon profile</a>. Hexagon <a href="https://hexagonmath.org/about">moderates preprints</a>. Publication there doesn’t tell you whether the proofs are correct or the results are new.</p>
+  <ul class="papers">
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03625v1">The closure of the rational-distance locus of a triangle</a><span class="ref">2612.03625</span></div>
+      <p>Where can you stand? The moving rectangles are in Section 7.</p></li>
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03626v1">How large must an integral realization of a graph be?</a><span class="ref">2612.03626</span></div>
+      <p>Draw a network so that two points are connected exactly when their distance is a whole number. How big a sheet of paper do you need?</p></li>
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03392v1">Sharp clique-free bounds for rational distances in the plane</a><span class="ref">2612.03392</span></div>
+      <p>How many pairs can be a rational distance apart if no four points have all six distances rational? The general upper bound depends on an extra assumption. Lean checks the circle case.</p></li>
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03165v1">Sharp perimeter bounds for metric tours with a bounded number of sites</a><span class="ref">2612.03165</span></div>
+      <p>With Mack Grenfell. How far apart can the stops on a round trip be if you have a fixed travel budget?</p></li>
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03151v1">Sharp site bounds for odd cycles</a><span class="ref">2612.03151</span></div>
+      <p>With Mack Grenfell. Why can adding one more allowed stop help at odd numbers and make no difference at even ones?</p></li>
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03163v1">Arithmetic and reversal of Hermite Mehler kernels</a><span class="ref">2612.03163</span></div>
+      <p>Which whole numbers divide every coefficient in a family of polynomials?</p></li>
+    <li><div class="paper-top"><a class="text-link" href="https://hexagonmath.org/2612.03085v1">Universal tails of independence polynomials of subcubic trees</a><span class="ref">2612.03085</span></div>
+      <p>How much freedom do you have over the last few coefficients of a polynomial that counts ways of picking non-adjacent vertices in a tree?</p></li>
+  </ul>
+  <p>If you spot a mistake, or you’ve seen the triangle result somewhere else, please <a href="mailto:lukaskoebis@gmail.com?subject=The%20triangle%20paper">let me know</a>. I’d particularly like to hear from someone who knows their way around the argument in Sections 3–5.</p>
+</article>
+</main>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const flex = byId('flex'), locus = byId('locus'), slider = byId('shape');
+  const ink = '#2e393e', hot = '#e25928', teal = '#007b79';
+  const canvas = (svg, centre, span) => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    const scale = Math.min((W-60)/span[0],(H-52)/span[1]);
+    const pt = ([x,y]) => [W/2+(x-centre[0])*scale,H/2-(y-centre[1])*scale];
+    svg.setAttribute('viewBox', '0 0 '+W+' '+H);
+    return {W,H,pt};
+  };
+  const path = (points, attrs) => '<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" '+attrs+'/>';
+  const polygon = (points, attrs) => '<polygon points="'+points.map(p=>p.join(',')).join(' ')+'" '+attrs+'/>';
+  const dot = ([x,y],r,attrs) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attrs+'/>';
+  const sampleDot = (p,i,active) => '<g class="target" data-index="'+i+'">'+
+    (active ? dot(p,14,'fill="'+hot+'" opacity=".15"') : '')+
+    dot(p,active?7:5.7,'class="dot" stroke="'+(active?'white':hot)+'" stroke-width="2.2" fill="'+(active?hot:'#fff5ed')+'"')+
+    dot(p,16,'fill="transparent"')+'</g>';
+  const triangle = tri => polygon(tri,'stroke="'+ink+'" fill="'+ink+'" fill-opacity=".045" stroke-width="1.85" stroke-linejoin="round"');
+  const spoke = (p,q) => path([p,q],'stroke="#cc5123" stroke-width="1.75" stroke-linecap="round" stroke-dasharray="4.3 5.2"');
+  const corner = p => dot(p,5.1,'fill="'+ink+'" stroke="white" stroke-width="1.45"');
+  const delta = (p,q) => Math.hypot(p[0]-q[0],p[1]-q[1]);
+  // Use the nearest clear label position, including at the narrowest mobile width.
+  function labels({W,H}, vertices, dots, selected, numbers) {
+    const p=dots[selected], occupied = [...vertices,...dots];
+    const spots = occupied.map(z=>[z, 10]);
+    const segments = [...vertices.map((v,i)=>[v,vertices[(i+1)%vertices.length]]),...vertices.map(v=>[p,v])];
+    function toSegment(q,[a,b]){
+      const x=b[0]-a[0],y=b[1]-a[1];
+      const f=Math.max(0,Math.min(1,((q[0]-a[0])*x+(q[1]-a[1])*y)/(x*x+y*y||1)));
+      return delta(q,[a[0]+x*f,a[1]+y*f]);
+    }
+    function place(choices,txt,cls,fill) {
+      let best, low=Infinity;
+      for(const [x,y,rank] of choices) {
+        const pos=[x,y];
+        const clearance=Math.min(x,W-x,y,H-y);
+        if(clearance<11) continue;
+        let cost=rank;
+        for(const [z,r] of spots) cost+=Math.max(0, r+8-delta(z,pos))*16;
+        if(!cls)for(const edge of segments)cost+=Math.max(0,10-toSegment(pos,edge))*1.6;
+        if(cost<low){best=pos;low=cost;}
+      }
+      if(!best) return '';
+      spots.push([best,12]);
+      return '<text x="'+best[0]+'" y="'+(best[1]+(cls?4.7:5.4))+'" class="'+cls+'" text-anchor="middle" fill="'+fill+'">'+txt+'</text>';
+    }
+    const around=(v,dir,radius)=>[0,.55,-.55,1.1,-1.1,1.58,-1.58,2.1,-2.1,2.62,-2.62,Math.PI].flatMap(a=>
+      [radius,radius+6].map(r=>[v[0]+Math.cos(dir+a)*r,v[1]+Math.sin(dir+a)*r,3*Math.abs(a)+(r-radius)*.7]));
+    let out='';
+    for(const [i,v] of vertices.entries()){
+      const theta=Math.atan2(v[1]-H/2,v[0]-W/2);
+      out+=place(around(v,theta,19),'ABCD'[i],'',ink);
+    }
+    out+=place(around(p,Math.atan2(p[1]-H/2,p[0]-W/2),22),'P','','#b74116');
+    if(numbers) for(const [i,v] of vertices.entries()){
+      const dx=v[0]-p[0],dy=v[1]-p[1],len=Math.hypot(dx,dy),opts=[];
+      for(const k of [.5,.42,.58,.35,.65,.25,.75])
+        for(const off of [0,12,-12,18,-18])
+          opts.push([p[0]+k*dx-off*dy/len,p[1]+k*dy+off*dx/len,Math.abs(.5-k)*12+Math.abs(off)*.35]);
+      out+=place(opts,numbers[i],'distance','#b74116');
+    }
+    return out;
+  }
+  function showReading(id,values) {
+    const el=byId(id);
+    if(el.dataset.val===values.join())return;
+    el.dataset.val=values.join();
+    el.innerHTML=values.map((n,i)=>'<span><i>P'+'ABCD'[i]+'</i> = <b>'+n+'</b></span>').join('');
+  }
+  function setPoint(svg,callback) {
+    svg.addEventListener('click',e=>{
+      const hit=e.target.closest('[data-index]');
+      if(hit) callback(Number(hit.dataset.index));
+    });
+  }
+  // Opposite signs of each coordinate give the four possible integer lengths.
+  // Keep the steps integral so every ideal slider position uses transcendental w.
+  function family(j) {
+    const w=(j+Math.PI)/100,p=2*w/(1+w*w),q=(1-w*w)/(1+w*w);
+    const a=(Math.sqrt(48+p*p)+p)/2, b=(Math.sqrt(15+q*q)+q)/2;
+    const c=12/a,d=15/(4*b);
+    return {vertices:[[-a,-b],[-a,b],[a,b]],missing:[a,-b],dots:[[c,-d],[c,d],[-c,d],[-c,-d]]};
+  }
+  const exact=[[7,8,4,1],[8,7,1,4],[4,1,7,8],[1,4,8,7]];
+  let pivot=0, motion=0;
+  function drawFlex() {
+    const frame=canvas(flex,[0,0],[8.2,5.14]),{pt}=frame;
+    const model=family(+slider.value),vertices=model.vertices.map(pt),dots=model.dots.map(pt);
+    const p=dots[pivot], last=pt(model.missing),reveal=byId('reveal').checked;
+    let s='';
+    if(reveal) {
+      s+=polygon(dots,'stroke="'+hot+'" stroke-dasharray="4 4" stroke-width="1.45" fill="none" opacity=".8"');
+      s+=path([vertices[2],last,vertices[0]],'stroke="'+ink+'" stroke-dasharray="5 5" stroke-width="1.4"');
+
+      const nearest=[...vertices,last][exact[pivot].indexOf(1)], elbow=[p[0],nearest[1]];
+      s+=polygon([nearest,elbow,p],'stroke="'+teal+'" stroke-width="1.7" fill="'+teal+'" fill-opacity=".12"');
+    }
+    s+=triangle(vertices);
+    if(reveal) vertices.push(last);
+    for(const v of vertices)s+=spoke(p,v);
+    s+=vertices.map(corner).join('');
+    s+=dots.map((v,i)=>sampleDot(v,i,i===pivot)).join('');
+    s+=labels(frame,vertices,dots,pivot,exact[pivot]);
+    flex.innerHTML=s;
+    showReading('readings',exact[pivot].slice(0,vertices.length));
+    const width=delta(model.vertices[1],model.vertices[2]).toFixed(3);
+    byId('width').textContent='Width BC ≈ '+width;
+    slider.setAttribute('aria-valuetext','Triangle width '+width);
+  }
+  const selectFlex=i=>{pivot=i;drawFlex()};
+  setPoint(flex,selectFlex);
+  byId('next').onclick=()=>selectFlex((pivot+1)%4);
+  byId('reveal').onchange=drawFlex;
+  const play=byId('play');
+  function stop(){
+    cancelAnimationFrame(motion);motion=0;
+    play.title='Play motion';play.setAttribute('aria-label',play.title);
+    play.querySelector('path').setAttribute('d','M4 2 L14 8 L4 14 Z');
+  }
+  play.onclick=()=>{
+    if(motion){stop();return;}
+    play.title='Pause motion';play.setAttribute('aria-label',play.title);
+    play.querySelector('path').setAttribute('d','M3 2h3v12H3z M10 2h3v12h-3z');
+    const start=performance.now(), phase=Math.asin(Math.atan(+slider.value/100)/Math.atan(3));
+    const tick=now=>{
+      const val=Math.round(100*Math.tan(Math.atan(3)*Math.sin(phase+(now-start)*Math.PI/7800)));
+      if(+slider.value!==val){slider.value=val;drawFlex()}
+      motion=requestAnimationFrame(tick);
+    };
+    motion=requestAnimationFrame(tick);
+  };
+  slider.oninput=()=>{stop();drawFlex()};
+  slider.onpointerdown=stop;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  if('IntersectionObserver' in window)new IntersectionObserver(items=>{if(!items[0].isIntersecting)stop()}).observe(flex);
+  const D=14/25,K=Math.sqrt(429)/25;
+  const A=[0,1],B=[D,K],axis=[1,0],other=[-K,D];
+  const upper=[-.75*K,.75*D],lower=[.75*K,-.75*D];
+  const horizontal = (c1,c2)=>[
+    [[.75,0],['5/4','17/20',c1]],
+    [[-123/836,0],['845/836','4553/4180',c2]]
+  ];
+  const examples=[
+    {vertices:[A,B,[1,0]],centre:[.1,.42],span:[2.15,1.37],lines:[axis],
+      samples:horizontal('1/4','959/836'),
+      note:'Every solution lies on the horizontal line. Pick any spot on it and there’s a solution as close as you like. The orange dots show two exact examples.'},
+    {vertices:[A,B,[0,-1]],centre:[0,0],span:[2.4,2.1],lines:[axis],isolated:[upper,lower],
+      samples:[[upper,['17/20','5/4','31/20']],...horizontal('5/4','845/836'),[lower,['31/20','5/4','17/20']]],
+      note:'A and C are mirror images. Solutions crowd the horizontal line, and there are also isolated solutions away from it. We know at least two of these, shown here.'},
+    {vertices:[A,B,[0,0]],centre:[0,.28],span:[2.55,1.67],lines:[axis,other],
+      samples:[[upper,['17/20','5/4','3/4']],...horizontal('3/4','123/836')],
+      note:'The two lines meet at C. Reflecting across the angle bisector there swaps A and B, and takes the horizontal line to the sloping one. Solutions are dense on both.'},
+    {vertices:[[0,0],[4,0],[0,3]],centre:[2,1.5],span:[4.35,3.2],lines:[],plane:true,
+      samples:[[[2,1.5],['5/2','5/2','5/2']],[[4,3],[5,3,4]]],
+      note:'For this 3–4–5 triangle, solutions are dense across the whole plane. Two easy ones are the midpoint of the longest side and the missing corner of the rectangle.'}
+  ];
+  let scene=1,choice=0;
+  const buttons=[...document.querySelectorAll('.cases button')];
+  function drawLocus(){
+    const test=examples[scene],frame=canvas(locus,test.centre,test.span),{pt}=frame;
+    const vertices=test.vertices.map(pt),dots=test.samples.map(row=>pt(row[0])),p=dots[choice];
+    let s=test.plane?'<rect width="100%" height="100%" fill="'+teal+'" opacity=".115"/>':'';
+    for(const dir of test.lines){
+      const ends=[-100,100].map(n=>pt(dir.map(x=>n*x)));
+      s+=path(ends,'stroke="'+teal+'" opacity=".1" stroke-width="9"');
+      s+=path(ends,'stroke="'+teal+'" stroke-width="2.6"');
+    }
+    for(const z of test.isolated||[]) s+=dot(pt(z),10.7,'fill="none" stroke="'+teal+'" stroke-width="2.1"');
+    s+=triangle(vertices);
+    for(const v of vertices) s+=spoke(v,p);
+    s+=vertices.map(corner).join('');
+    s+=dots.map((v,i)=>sampleDot(v,i,i===choice)).join('');
+    s+=labels(frame,vertices,dots,choice);
+    locus.innerHTML=s;
+    showReading('example',test.samples[choice][1]);
+    if(byId('caption').textContent!==test.note)byId('caption').textContent=test.note;
+    locus.setAttribute('aria-label',test.note);
+  }
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    scene=i;choice=0;buttons.forEach((c,j)=>c.setAttribute('aria-pressed',String(i===j)));drawLocus();
+  });
+  setPoint(locus,i=>{choice=i;drawLocus()});
+  byId('another').onclick=()=>{choice=(choice+1)%examples[scene].samples.length;drawLocus()};
+  drawFlex();drawLocus();
+  const resize=new ResizeObserver(()=>{drawFlex();drawLocus()});
+  resize.observe(flex);resize.observe(locus);
+})();
+</script>
+</body>
+</html>
