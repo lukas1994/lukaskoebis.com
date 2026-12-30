@@ -38,6 +38,13 @@
       color: #d3d1cb;
     }
 
+    .album-link {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: #787774;
+    }
+    .album-link:hover { color: #37352f; }
+
     .photo-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -135,6 +142,42 @@
 
   <script>
     const albums = [
+      { id: 'rome', title: 'Rome', date: 'December 2026', photos: [
+        '1', '2', '3', '4', '5', '6', '7'
+      ]},
+      { id: 'raja-ampat', title: 'Raja Ampat', date: 'October 2026', link: { href: '/diving.html', label: 'Diving videos' }, photos: [
+        '1', '2', '3'
+      ]},
+      { id: 'makassar', title: 'Makassar', date: 'October 2026', photos: [
+        '1', '2', '3', '4', '5', '6'
+      ]},
+      { id: 'hong-kong', title: 'Hong Kong', date: 'October 2026', photos: [
+        '1', '2', '3', '4'
+      ]},
+      { id: 'huangshan', title: 'Huangshan', date: 'October 2026', photos: [
+        '1', '2', '3', '4', '5', '6'
+      ]},
+      { id: 'shanghai', title: 'Shanghai', date: 'September 2026', photos: [
+        '1', '2', '3', '4', '5', '6', '7'
+      ]},
+      { id: 'wat-pa-tam-wua', title: 'Wat Pa Tam Wua', date: 'September 2026', photos: [
+        '1', '2', '3', '4', '5'
+      ]},
+      { id: 'chiang-mai', title: 'Chiang Mai', date: 'August 2026', photos: [
+        '1', '2', '3', '4', '5'
+      ]},
+      { id: 'sifnos', title: 'Sifnos', date: 'August 2026', photos: [
+        '1'
+      ]},
+      { id: 'athens-2026', title: 'Athens', date: 'August 2026', photos: [
+        '1', '2', '3', '4', '5'
+      ]},
+      { id: 'batam', title: 'Batam', date: 'May 2026', photos: [
+        '1', '2', '3', '4'
+      ]},
+      { id: 'singapore', title: 'Singapore', date: 'May 2026', photos: [
+        '1', '2', '3', '4', '5'
+      ]},
       { id: 'val-thorens', title: 'Val Thorens', date: 'February 2026', photos: [
         '17931252420192835', '18053805935456367', '17936174175173909', '17925037830075024'
       ]},
@@ -318,7 +361,8 @@
   <section class="album" id="${a.id}">
     <div class="album-header">
       <h2>${a.title}</h2>
-      <span class="album-date">${a.date}</span>
+      <span class="album-date">${a.date}</span>${a.link ? `
+      <a class="album-link" href="${a.link.href}">${a.link.label}</a>` : ''}
     </div>
     <div class="photo-grid">
       ${imgs}
